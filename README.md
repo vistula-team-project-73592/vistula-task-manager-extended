@@ -1,7 +1,7 @@
 # Advanced Task Manager (`vistula-task-manager-extended`)
 
-**Student ID:** 73991  
-**Live Application:** https://metin73991.github.io/vistula-task-manager-extended/
+**Student ID:** 73592 
+**Live Application:** https://github.com/vistula-team-project-73592/vistula-task-manager-extended
 
 ## Database Structure
 The application uses a PostgreSQL database hosted on Supabase with two tables:
@@ -21,5 +21,5 @@ There is a **one-to-many** relationship between `categories` and `tasks`. Each t
 * **Update a task and its category:** `PATCH /rest/v1/tasks?id=eq.1` with JSON body `{"title": "Updated", "category_id": 2}`
 
 ## Merged Pull Requests
-* **Partner's Pull Request in this repository:** https://github.com/metin73991/vistula-task-manager-extended/pull/1
+* **Partner's Pull Request in this repository:** https://github.com/vistula-team-project-73592/vistula-task-manager-extended/pull/1
 * **My Pull Request in partner's repository:** https://github.com/vistula-team-project-73592/vistula-task-manager-extended/pull/1
