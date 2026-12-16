@@ -40,6 +40,7 @@ async function loadCategories() {
         const badge = document.createElement("span");
         badge.className = "badge";
         badge.textContent = cat.name;
+        badge.style.backgroundColor = cat.color || "#007bff";
         categoryList.appendChild(badge);
 
         const opt1 = document.createElement("option");
@@ -57,16 +58,19 @@ async function loadCategories() {
 document.getElementById("category-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const nameInput = document.getElementById("category-name");
+    const colorInput = document.getElementById("category-color");
     const name = nameInput.value.trim();
+    const color = colorInput.value;
     if (!name) return;
 
     await fetch(`${API_BASE}/categories`, {
         method: "POST",
         headers: API_HEADERS,
-        body: JSON.stringify({ name })
+        body: JSON.stringify({ name, color })
     });
 
     nameInput.value = "";
+    colorInput.value = "#007bff";
     await loadCategories();
 });
 
@@ -74,7 +78,7 @@ async function loadTasks() {
     const categoryFilter = document.getElementById("filter-category").value;
     const statusFilter = document.getElementById("filter-status").value;
 
-    let url = `${API_BASE}/tasks?select=*,categories(name)&order=id.asc`;
+    let url = `${API_BASE}/tasks?select=*,categories(name,color)&order=id.asc`;
     if (categoryFilter !== "all") {
         url += `&category_id=eq.${categoryFilter}`;
     }
@@ -97,18 +101,22 @@ async function loadTasks() {
         const li = document.createElement("li");
         li.className = `task-item ${task.completed ? "completed" : ""}`;
         const categoryName = task.categories ? task.categories.name : "Uncategorized";
+        const categoryColor = (task.categories && task.categories.color) ? task.categories.color : "#6c757d";
+        const taskColor = task.color || categoryColor;
 
+        li.style.backgroundColor = taskColor;
+        li.style.color = "#ffffff";
         li.innerHTML = `
             <div class="task-info">
                 <strong class="task-title">${task.title}</strong>
-                <span class="badge">${categoryName}</span>
+                <span class="badge" style="background-color: ${categoryColor};">${categoryName}</span>
                 <div class="task-meta">${task.description || ""}</div>
             </div>
             <div class="task-actions">
                 <button class="success" onclick="toggleTask(${task.id}, ${task.completed})">
                     ${task.completed ? "Undo" : "Complete"}
                 </button>
-                <button class="secondary" onclick="startEdit(${task.id}, '${escapeQuotes(task.title)}', '${escapeQuotes(task.description || "")}', ${task.category_id})">
+                <button class="secondary" onclick="startEdit(${task.id}, '${escapeQuotes(task.title)}', '${escapeQuotes(task.description || "")}', ${task.category_id}, '${taskColor}')">
                     Edit
                 </button>
                 <button class="danger" onclick="deleteTask(${task.id})">Delete</button>
@@ -128,8 +136,9 @@ document.getElementById("task-form").addEventListener("submit", async (e) => {
     const title = document.getElementById("task-title").value.trim();
     const description = document.getElementById("task-description").value.trim();
     const category_id = Number(document.getElementById("task-category").value);
+    const color = document.getElementById("task-color").value;
 
-    const payload = { title, description, category_id };
+    const payload = { title, description, category_id, color };
 
     if (id) {
         await fetch(`${API_BASE}/tasks?id=eq.${id}`, {
@@ -166,11 +175,12 @@ async function deleteTask(id) {
     await loadTasks();
 }
 
-function startEdit(id, title, description, categoryId) {
+function startEdit(id, title, description, categoryId, color) {
     document.getElementById("task-id").value = id;
     document.getElementById("task-title").value = title;
     document.getElementById("task-description").value = description;
     document.getElementById("task-category").value = categoryId || "";
+    document.getElementById("task-color").value = color || "#007bff";
     document.getElementById("form-title").textContent = "Edit Task";
     document.getElementById("save-task-btn").textContent = "Update Task";
     document.getElementById("cancel-edit-btn").classList.remove("hidden");
@@ -179,6 +189,7 @@ function startEdit(id, title, description, categoryId) {
 function resetForm() {
     document.getElementById("task-form").reset();
     document.getElementById("task-id").value = "";
+    document.getElementById("task-color").value = "#007bff";
     document.getElementById("form-title").textContent = "Create New Task";
     document.getElementById("save-task-btn").textContent = "Add Task";
     document.getElementById("cancel-edit-btn").classList.add("hidden");
